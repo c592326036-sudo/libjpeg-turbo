@@ -97,6 +97,8 @@ DLLEXPORT int GET_NAME(tj3Compress, BITS_IN_JSAMPLE)
   if (!this->lossless && this->subsamp == TJSAMP_UNKNOWN)
     THROW("TJPARAM_SUBSAMP must be specified");
 
+  if ((unsigned long long)width * tjPixelSize[pixelFormat] > INT_MAX)
+    THROW("Image is too large");
   if (pitch == 0) pitch = width * tjPixelSize[pixelFormat];
   else if (pitch < width * tjPixelSize[pixelFormat])
     THROW("Invalid argument");
@@ -592,6 +594,8 @@ DLLEXPORT int GET_NAME(tj3SaveImage, BITS_IN_JSAMPLE)
   (*dst->start_output) (dinfo, dst);
   (*dinfo->mem->realize_virt_arrays) ((j_common_ptr)dinfo);
 
+  if ((unsigned long long)width * tjPixelSize[pixelFormat] > INT_MAX)
+    THROW("Image is too large");
   if (pitch == 0) pitch = width * tjPixelSize[pixelFormat];
   else if (pitch < width * tjPixelSize[pixelFormat])
     THROW("Invalid argument");
@@ -601,11 +605,12 @@ DLLEXPORT int GET_NAME(tj3SaveImage, BITS_IN_JSAMPLE)
 
     if (invert)
       rowptr =
-        (_JSAMPLE *)&buffer[(height - dinfo->output_scanline - 1) * pitch];
+        (_JSAMPLE *)&buffer[(height - dinfo->output_scanline - 1) *
+                            (size_t)pitch];
     else
-      rowptr = (_JSAMPLE *)&buffer[dinfo->output_scanline * pitch];
+      rowptr = (_JSAMPLE *)&buffer[dinfo->output_scanline * (size_t)pitch];
     memcpy(dst->_buffer[0], rowptr,
-           width * tjPixelSize[pixelFormat] * sizeof(_JSAMPLE));
+           (size_t)width * tjPixelSize[pixelFormat] * sizeof(_JSAMPLE));
     (*dst->put_pixel_rows) (dinfo, dst, 1);
     dinfo->output_scanline++;
   }

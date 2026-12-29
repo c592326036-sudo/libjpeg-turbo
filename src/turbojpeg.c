@@ -1012,7 +1012,8 @@ DLLEXPORT size_t tj3JPEGBufSize(int width, int height, int jpegSubsamp)
   mcuw = tjMCUWidth[jpegSubsamp];
   mcuh = tjMCUHeight[jpegSubsamp];
   chromasf = jpegSubsamp == TJSAMP_GRAY ? 0 : 4 * 64 / (mcuw * mcuh);
-  retval = (unsigned long long)PAD(width, mcuw) * PAD(height, mcuh) *
+  retval = PAD((unsigned long long)width, (unsigned long long)mcuw) *
+           PAD((unsigned long long)height, (unsigned long long)mcuh) *
            (2ULL + chromasf) + 2048ULL;
 #if SIZEOF_SIZE_T != 8
   if (retval > (unsigned long long)((size_t)-1))
@@ -1054,8 +1055,8 @@ DLLEXPORT unsigned long TJBUFSIZE(int width, int height)
   /* This allows for rare corner cases in which a JPEG image can actually be
      larger than the uncompressed input (we wouldn't mention it if it hadn't
      happened before.) */
-  retval = (unsigned long long)PAD(width, 16) * PAD(height, 16) * 6ULL +
-           2048ULL;
+  retval = PAD((unsigned long long)width, 16ULL) *
+           PAD((unsigned long long)height, 16ULL) * 6ULL + 2048ULL;
 #if ULLONG_MAX > ULONG_MAX
   if (retval > (unsigned long long)((unsigned long)-1))
     THROWG("Image is too large", (unsigned long)-1);
