@@ -219,7 +219,7 @@ compress_data(j_compress_ptr cinfo, _JSAMPIMAGE input_buf)
     if (MCU_count != cinfo->MCUs_per_row - MCU_col_num) {
       /* Suspension forced; update state counters and exit */
       diff->MCU_vert_offset = yoffset;
-      diff->mcu_ctr += MCU_col_num;
+      diff->mcu_ctr += MCU_count;
       return FALSE;
     }
     /* Completed an MCU row, but perhaps not an iMCU row */
