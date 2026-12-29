@@ -3083,8 +3083,11 @@ bailout:
 
 static int compareDstBufs(const void *dstBuf1, const void *dstBuf2)
 {
-  if ((unsigned char *)dstBuf1 < (unsigned char *)dstBuf2) return -1;
-  else if ((unsigned char *)dstBuf1 > (unsigned char *)dstBuf2) return 1;
+  JUINTPTR addr1 = (JUINTPTR)(*(unsigned char * const *)dstBuf1);
+  JUINTPTR addr2 = (JUINTPTR)(*(unsigned char * const *)dstBuf2);
+
+  if (addr1 < addr2) return -1;
+  else if (addr1 > addr2) return 1;
   return 0;
 }
 
